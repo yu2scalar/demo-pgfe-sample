@@ -28,9 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
  * Business logic across the namespaces: PlaceOrder / GetOrder / GetOrders / CancelOrder.
  *
  * A placed order reduces stock in inventory, charges the customer in customer and writes the order
- * and its statements in ordering: three namespaces, each on its own ScalarDB storage. Through the
- * PostgreSQL Frontend of ScalarDB Cluster this is still one transaction: one ScalarDB transaction
- * (Consensus Commit) over the storages, in PostgreSQL's SQL.
+ * and its statements in ordering: three namespaces (in PostgreSQL's terms, three schemas). Through the
+ * PostgreSQL Frontend of ScalarDB Cluster this is one transaction: one ScalarDB transaction
+ * (Consensus Commit) over the namespaces, in PostgreSQL's SQL, wherever the Cluster stores them.
  *
  * Each method is one transaction (@Transactional, READ COMMITTED), run again on a conflict
  * (@Retryable). Rows are read with plain SELECT, checked and written back. The PostgreSQL Frontend

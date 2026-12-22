@@ -38,6 +38,3 @@ out/
 
 ### Local settings (contain passwords): copy from *.properties.example ###
 src/main/resources/application-local.properties
-*.env
-.tools/
-setup/db.env
