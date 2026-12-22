@@ -31,7 +31,7 @@ or three.
 flowchart LR
   app["Spring Boot (this sample)<br/>PostgreSQL JDBC driver"]
   cluster["ScalarDB Cluster<br/>PostgreSQL Frontend"]
-  subgraph db["PostgreSQL: db_pgfe_sample"]
+  subgraph db["PostgreSQL: db_sample"]
     c["schema customer"]
     i["schema inventory"]
     o["schema ordering"]
@@ -87,7 +87,7 @@ flowchart LR
 On the PostgreSQL server, as a superuser:
 
 ```sql
-CREATE DATABASE db_pgfe_sample OWNER <user> LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;
+CREATE DATABASE db_sample OWNER <user> LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0;
 ```
 
 ## 2. Make the tables and import them into ScalarDB
@@ -111,7 +111,7 @@ For example (the host, user and password are examples):
 ```sh
 export DB_HOST=db.example.com
 export DB_PORT=5432
-export DB_NAME=db_pgfe_sample
+export DB_NAME=db_sample
 export DB_USER=app_owner
 export DB_PASSWORD='change-me'
 ```
@@ -198,7 +198,7 @@ scalar.db.multi_storage.storages=customer,inventory,ordering
 
 # the connection
 scalar.db.multi_storage.storages.customer.storage=jdbc
-scalar.db.multi_storage.storages.customer.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.customer.contact_points=jdbc:postgresql://<db-host>:5432/db_sample
 scalar.db.multi_storage.storages.customer.username=<user>
 scalar.db.multi_storage.storages.customer.password=${env:DB_PASSWORD}
 # cross-partition scans

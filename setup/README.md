@@ -21,7 +21,7 @@ Frontend). Plain `psql` would bypass ScalarDB's transactions, so use it only to 
 ## What you need
 
 - `psql`, `java` (17 or later), `curl` and `jq`.
-- The database, `db_pgfe_sample` (or another name in `DB_NAME`), created with collation C and owned
+- The database, `db_sample` (or another name in `DB_NAME`), created with collation C and owned
   by the user that the script connects as. See [README step 1](../README.md#1-create-the-database).
 - Internet access, the first time. The script downloads the Schema Loader 3.20.2 into `.tools/` at
   the root of the repository.
@@ -36,7 +36,7 @@ vi setup/db.env      # replace every <...>; README.md step 2 has an example
 | Variable | Meaning |
 |---|---|
 | `DB_HOST`, `DB_PORT` | the PostgreSQL server (port 5432 if not set) |
-| `DB_NAME` | the database (`db_pgfe_sample`) |
+| `DB_NAME` | the database (`db_sample`) |
 | `DB_USER`, `DB_PASSWORD` | the user that owns the database |
 
 `setup/db.env` is not in git. To use another file, run `DB_ENV=<file> setup/setup-db.sh`.
@@ -152,7 +152,7 @@ tables again, restart the Cluster. With Helm, restart the node's deployment, for
 ## Checking the result
 
 ```sh
-psql -h <host> -p <port> -U <user> -d db_pgfe_sample -c \
+psql -h <host> -p <port> -U <user> -d db_sample -c \
   "SELECT table_schema, table_name FROM information_schema.tables
    WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2"
 ```
@@ -168,8 +168,8 @@ release page into `.tools/`.
 
 ```sh
 # 1. the tables (and the same for inventory and ordering), and the sample data (customer and inventory)
-psql -h <host> -p <port> -U <user> -d db_pgfe_sample -f schema/customer.sql
-psql -h <host> -p <port> -U <user> -d db_pgfe_sample -f schema/seed/customer.sql
+psql -h <host> -p <port> -U <user> -d db_sample -f schema/customer.sql
+psql -h <host> -p <port> -U <user> -d db_sample -f schema/seed/customer.sql
 
 # 2. write the settings of step 2 above to schema-loader.properties (chmod 600, it holds the password)
 echo '{}' > /tmp/empty.json
@@ -194,8 +194,8 @@ Notes on doing it by hand:
   it before you go on:
 
   ```sh
-  psql -h <host> -p <port> -U <user> -d db_pgfe_sample -c \
-    "SELECT datname, datcollate FROM pg_database WHERE datname = 'db_pgfe_sample'"
+  psql -h <host> -p <port> -U <user> -d db_sample -c \
+    "SELECT datname, datcollate FROM pg_database WHERE datname = 'db_sample'"
   ```
 
   If it is not `C`, make the database again as in [README step 1](../README.md#1-create-the-database).

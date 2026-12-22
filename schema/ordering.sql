@@ -1,5 +1,5 @@
 -- The ordering namespace: the schema ordering in the sample's database.
---   psql -h <host> -p <port> -U <user> -d db_pgfe_sample -v ON_ERROR_STOP=1 -f schema/ordering.sql
+--   psql -h <host> -p <port> -U <user> -d db_sample -v ON_ERROR_STOP=1 -f schema/ordering.sql
 -- Objects that already exist are skipped, so it can be run again.
 -- TEXT in a key or an index is VARCHAR(10485760), the type ScalarDB uses on PostgreSQL.
 CREATE SCHEMA IF NOT EXISTS ordering;

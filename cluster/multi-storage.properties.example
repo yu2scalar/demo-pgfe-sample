@@ -39,7 +39,7 @@ scalar.db.multi_storage.storages=customer,inventory,ordering
 
 # customer
 scalar.db.multi_storage.storages.customer.storage=jdbc
-scalar.db.multi_storage.storages.customer.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.customer.contact_points=jdbc:postgresql://<db-host>:5432/db_sample
 scalar.db.multi_storage.storages.customer.username=<user>
 scalar.db.multi_storage.storages.customer.password=${env:DB_PASSWORD}
 scalar.db.multi_storage.storages.customer.cross_partition_scan.enabled=true
@@ -54,7 +54,7 @@ scalar.db.multi_storage.storages.customer.jdbc.admin.connection_pool.max_total=3
 
 # inventory
 scalar.db.multi_storage.storages.inventory.storage=jdbc
-scalar.db.multi_storage.storages.inventory.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.inventory.contact_points=jdbc:postgresql://<db-host>:5432/db_sample
 scalar.db.multi_storage.storages.inventory.username=<user>
 scalar.db.multi_storage.storages.inventory.password=${env:DB_PASSWORD}
 scalar.db.multi_storage.storages.inventory.cross_partition_scan.enabled=true
@@ -69,7 +69,7 @@ scalar.db.multi_storage.storages.inventory.jdbc.admin.connection_pool.max_total=
 
 # ordering
 scalar.db.multi_storage.storages.ordering.storage=jdbc
-scalar.db.multi_storage.storages.ordering.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.ordering.contact_points=jdbc:postgresql://<db-host>:5432/db_sample
 scalar.db.multi_storage.storages.ordering.username=<user>
 scalar.db.multi_storage.storages.ordering.password=${env:DB_PASSWORD}
 scalar.db.multi_storage.storages.ordering.cross_partition_scan.enabled=true
