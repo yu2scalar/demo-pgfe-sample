@@ -1,0 +1,94 @@
+# What to add to the ScalarDB Cluster node's properties (scalardb-cluster-node.properties; with Helm,
+# scalardbCluster.scalardbClusterNodeProperties in the custom values) for this sample, then restart
+# the Cluster (with Helm: helm upgrade with the changed values). The Cluster must also have the
+# PostgreSQL Frontend on (scalar.db.postgres.enabled=true) and its license, as for any use of it.
+#
+# The three namespaces (customer, inventory, ordering) are three schemas in one PostgreSQL database,
+# and each becomes a storage of ScalarDB's multi-storage: three storages with the same database URL.
+# Each namespace is mapped to its storage. Replace <...>. ${env:...} reads an environment variable of
+# the node.
+
+# --- If the Cluster already uses multi-storage: add the three names to its list, e.g.
+#       scalar.db.multi_storage.storages=<existing>,customer,inventory,ordering
+#     add the three mappings to its namespace_mapping, and keep its default_storage and its coordinator.
+# --- If the Cluster uses one storage (scalar.db.storage=jdbc ...): change to multi-storage, keep the
+#     existing database as one more storage (its settings under scalar.db.multi_storage.storages.<name>.*),
+#     map its namespaces and the coordinator to it, and make it the default_storage. Then the coordinator
+#     stays where it was.
+# The lines below are for a Cluster used by this sample alone (the coordinator in the ordering storage).
+# They are in the order of step 3 of README.md, A to C.
+
+# --- A. Storages: the names, then for each storage its connection, cross-partition scans and
+#     connection pools. Each is set for its storage, so that it does not change the Cluster's other
+#     storages.
+#
+# cross_partition_scan: the sample reads orders by customer and statements by order (not by their
+# whole primary key): scans across partitions, with a filter and an order.
+#
+# connection_pool: made small for this sample. The three storages connect to the same database, so
+# their pools add up on one server: at most 54 (3 storages x 18) per Cluster node, within PostgreSQL's
+# default max_connections (100, of which 3 are kept for superusers). The application connects to the
+# Cluster, not to the database.
+# ScalarDB's defaults, per storage: connection_pool min_idle 20 / max_total 200,
+# table_metadata.connection_pool 5 / 25, admin.connection_pool 5 / 25 (at most 250 per storage, so 750
+# for the three). With larger pools or more Cluster nodes, raise the database's connection limit to
+# match.
+
+scalar.db.storage=multi-storage
+scalar.db.multi_storage.storages=customer,inventory,ordering
+
+# customer
+scalar.db.multi_storage.storages.customer.storage=jdbc
+scalar.db.multi_storage.storages.customer.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.customer.username=<user>
+scalar.db.multi_storage.storages.customer.password=${env:DB_PASSWORD}
+scalar.db.multi_storage.storages.customer.cross_partition_scan.enabled=true
+scalar.db.multi_storage.storages.customer.cross_partition_scan.filtering.enabled=true
+scalar.db.multi_storage.storages.customer.cross_partition_scan.ordering.enabled=true
+scalar.db.multi_storage.storages.customer.jdbc.connection_pool.min_idle=4
+scalar.db.multi_storage.storages.customer.jdbc.connection_pool.max_total=12
+scalar.db.multi_storage.storages.customer.jdbc.table_metadata.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.customer.jdbc.table_metadata.connection_pool.max_total=3
+scalar.db.multi_storage.storages.customer.jdbc.admin.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.customer.jdbc.admin.connection_pool.max_total=3
+
+# inventory
+scalar.db.multi_storage.storages.inventory.storage=jdbc
+scalar.db.multi_storage.storages.inventory.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.inventory.username=<user>
+scalar.db.multi_storage.storages.inventory.password=${env:DB_PASSWORD}
+scalar.db.multi_storage.storages.inventory.cross_partition_scan.enabled=true
+scalar.db.multi_storage.storages.inventory.cross_partition_scan.filtering.enabled=true
+scalar.db.multi_storage.storages.inventory.cross_partition_scan.ordering.enabled=true
+scalar.db.multi_storage.storages.inventory.jdbc.connection_pool.min_idle=4
+scalar.db.multi_storage.storages.inventory.jdbc.connection_pool.max_total=12
+scalar.db.multi_storage.storages.inventory.jdbc.table_metadata.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.inventory.jdbc.table_metadata.connection_pool.max_total=3
+scalar.db.multi_storage.storages.inventory.jdbc.admin.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.inventory.jdbc.admin.connection_pool.max_total=3
+
+# ordering
+scalar.db.multi_storage.storages.ordering.storage=jdbc
+scalar.db.multi_storage.storages.ordering.contact_points=jdbc:postgresql://<db-host>:5432/db_pgfe_sample
+scalar.db.multi_storage.storages.ordering.username=<user>
+scalar.db.multi_storage.storages.ordering.password=${env:DB_PASSWORD}
+scalar.db.multi_storage.storages.ordering.cross_partition_scan.enabled=true
+scalar.db.multi_storage.storages.ordering.cross_partition_scan.filtering.enabled=true
+scalar.db.multi_storage.storages.ordering.cross_partition_scan.ordering.enabled=true
+scalar.db.multi_storage.storages.ordering.jdbc.connection_pool.min_idle=4
+scalar.db.multi_storage.storages.ordering.jdbc.connection_pool.max_total=12
+scalar.db.multi_storage.storages.ordering.jdbc.table_metadata.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.ordering.jdbc.table_metadata.connection_pool.max_total=3
+scalar.db.multi_storage.storages.ordering.jdbc.admin.connection_pool.min_idle=1
+scalar.db.multi_storage.storages.ordering.jdbc.admin.connection_pool.max_total=3
+
+# --- B. Namespaces: <namespace>:<storage>
+scalar.db.multi_storage.namespace_mapping=customer:customer,inventory:inventory,ordering:ordering,coordinator:ordering
+scalar.db.multi_storage.default_storage=ordering
+
+# --- C. Isolation level
+# ScalarDB's transactions in READ COMMITTED, the level this sample is written for. This setting is for
+# the whole Cluster, so it applies to other applications on the same Cluster too. The PostgreSQL
+# Frontend runs every transaction at this level, whatever level the application's connection asks for.
+scalar.db.transaction_manager=consensus-commit
+scalar.db.consensus_commit.isolation_level=READ_COMMITTED

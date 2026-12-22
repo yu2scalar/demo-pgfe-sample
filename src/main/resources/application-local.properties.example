@@ -1,0 +1,8 @@
+# Copy to application-local.properties (kept out of git) and fill in.
+
+# The PostgreSQL Frontend of ScalarDB Cluster (scalar.db.postgres.port, 5439 by default). The database
+# name in the URL is a ScalarDB namespace; the SQL names every table with its namespace, so any of the
+# three works. User and password: those of the Cluster (any, if the Cluster has no authentication).
+spring.datasource.url=jdbc:postgresql://<cluster-host>:5439/ordering
+spring.datasource.username=<user>
+spring.datasource.password=<password>
